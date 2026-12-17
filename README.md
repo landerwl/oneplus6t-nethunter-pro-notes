@@ -1,5 +1,7 @@
 # OnePlus 6T (fajita) on Kali NetHunter Pro — call audio and peripheral notes
 
+**Languages:** English | [Русский](README.ru.md)
+
 Experimental notes for a OnePlus 6T (fajita) running Kali NetHunter Pro with the
 mainline-based `7.3-sdm845` kernel. This is not a complete image and not a
 supported product.
