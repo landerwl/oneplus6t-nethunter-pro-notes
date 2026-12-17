@@ -1,0 +1,13 @@
+[Unit]
+Description=Bring up ModemManager modem after boot (scan + enable)
+Wants=ModemManager.service
+After=ModemManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/modem-autostart.sh
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

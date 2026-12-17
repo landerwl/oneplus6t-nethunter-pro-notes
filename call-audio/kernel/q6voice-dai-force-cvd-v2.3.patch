@@ -1,0 +1,12 @@
+--- a/sound/soc/qcom/qdsp6/q6voice-dai.c
++++ b/sound/soc/qcom/qdsp6/q6voice-dai.c
+@@ -1429,7 +1429,8 @@
+ 	struct device_node *np = dev_of_node(dev);
+ 	bool cvd_v2_3;
+ 
+-	cvd_v2_3 = of_property_read_bool(np, "qcom,cvd-v2.3");
++	cvd_v2_3 = true;
++	(void)np;
+ 
+ 	v = q6voice_create(dev, cvd_v2_3);
+ 	if (IS_ERR(v))

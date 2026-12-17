@@ -1,0 +1,25 @@
+# Credentials and local test data
+.secrets/
+*.key
+*.pem
+*.pcap
+*.pcapng
+*.cap
+*.hc22000
+*.log
+wordlists/
+
+# Build outputs and prebuilt modules
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+Module.symvers
+modules.order
+.tmp_versions/
+
+# Editor/OS files
+__pycache__/
+*.pyc
+.DS_Store

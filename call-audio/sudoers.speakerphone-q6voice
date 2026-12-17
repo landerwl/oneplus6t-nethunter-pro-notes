@@ -1,0 +1,1 @@
+kali ALL=(root) NOPASSWD: /usr/bin/systemctl kill -s USR1 q6voiced

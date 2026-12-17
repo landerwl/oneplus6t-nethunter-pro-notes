@@ -1,0 +1,20 @@
+This repository is licensed under the GNU General Public License, version 2 or
+(at your option) any later version (SPDX: GPL-2.0-or-later), except for the
+third-party files listed below.
+
+- `call-audio/q6voiced/` is MIT, Copyright (c) 2020 postmarketOS.
+  See `call-audio/q6voiced/LICENSE`.
+- `call-audio/ucm/VoiceCall.conf` is BSD-3-Clause, copyright the ALSA project
+  and its authors. See `call-audio/ucm/LICENSE.BSD-3-Clause`.
+- `call-audio/kernel/q6voice-dai.c`, `call-audio/kernel/q6voice.h` and
+  `call-audio/kernel/q6voice-dai-force-cvd-v2.3.patch` are GPL-2.0 (not "or
+  later"), because they are Linux kernel code or patches to it. The copyright
+  and SPDX notices are kept in the source files.
+
+The helper script, systemd units, modem script, documentation and notes are
+released under GPL-2.0-or-later. The full text of GPL version 2 is in
+`LICENSE.GPL-2.0-text` (copied from `/usr/share/common-licenses/GPL-2` of a
+Debian system). Newer versions are at https://www.gnu.org/licenses/.
+
+THERE IS NO WARRANTY, to the extent permitted by law. See sections 11 and 12 of
+the license text.
