@@ -1,4 +1,4 @@
-# Wi-Fi adapters on the OnePlus 6T (Kali NetHunter Pro): 5 GHz monitor notes
+# Wi-Fi adapters and internal WCN3990 notes (OnePlus 6T, Kali NetHunter Pro)
 
 Status: measured on one phone with kernel `7.3-sdm845` (December 2026). These
 are compatibility observations, not a driver fix. Monitor-mode and injection
@@ -22,7 +22,46 @@ reliable capture path for the TP-Link adapter in this setup.
 
 \* Internal ath10k: `iw dev wlan0 set channel` returned error `-108`, and the
 kernel logged an ath10k firmware crash. Do not use the internal adapter for
-monitor mode on this phone; it may require a reboot to recover.
+monitor mode on this phone; it may require a reboot to recover. This is separate
+from the managed-mode firmware crash described below.
+
+## Internal WCN3990 firmware crash in managed mode (AP bandwidth change)
+
+This is a normal-use failure, not a monitor-mode failure. It was observed on
+2026-12-18. The internal `wlan0` was associated to a 2.4 GHz access point. The
+kernel reported that the access point changed bandwidth in its beacon, then the
+WLAN firmware asserted:
+
+```text
+wlan0: AP <bssid> changed bandwidth in beacon, new used config is
+       2442.000 MHz, width 2 (2452.000/0 MHz)
+qcom-q6v5-mss 4080000.remoteproc: fatal error received:
+       err_qdi.c:456:EF:wlan_process:1:cmnos_thread.c:3921:
+       Asserted in wlan_vdev.c:_wlan_vdev_down:3448
+ath10k_snoc 18800000.wifi: firmware crashed!
+```
+
+Despite the `qcom-q6v5-mss` prefix, the assertion is in WLAN firmware
+(`wlan_vdev.c`, `wlan_vdev_down`). The same failure signature is reported
+upstream for WCN3990 on sdm845 in
+[sdm845-mainline issue #17](https://gitlab.com/sdm845-mainline/linux/-/work_items/17).
+
+In the observed case the kernel logged `remoteproc` recovery and the interface
+came back, but the user later found the phone in crash dump mode and needed a
+power cycle. The kernel journal did not contain a panic and pstore was empty, so
+the exact relationship between the WLAN firmware assertion and the crash-dump
+screen is not proven. The signature appeared twice in the same boot.
+
+No driver fix is confirmed. The practical workarounds are:
+
+- on the access point, fix the 2.4 GHz channel width to 20 MHz and turn off
+  auto-width, band steering and mesh roaming where possible;
+- use a different access point/band while testing whether the crash follows this
+  trigger;
+- use an external USB Wi-Fi adapter instead of the internal WCN3990.
+
+This is also why monitor-mode and injection results should not be used as a
+health check of the internal adapter in managed mode.
 
 ### MediaTek MT7921AU notes
 
@@ -106,5 +145,7 @@ drawing conclusions about an adapter.
 - No WPA handshakes, network names, BSSIDs, MAC addresses, captures or cracking
   results are included in this repository.
 - The driver/kernel root cause for the MediaTek failure was not fixed.
+- The internal WCN3990 managed-mode firmware crash on AP bandwidth changes was
+  observed but not fixed; the AP-side workaround is not a driver fix.
 - No claim is made that `tcpdump` captures every frame type on 5 GHz; only that
   it captured frames where the other path produced empty files.

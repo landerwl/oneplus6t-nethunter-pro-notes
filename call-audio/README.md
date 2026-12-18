@@ -1,11 +1,13 @@
 # Call audio and speakerphone on the OnePlus 6T (fajita)
 
-Status: working in one tested session on Kali NetHunter Pro, kernel
-`7.3-sdm845`, PulseAudio 17 and callaudiod 0.1.99. This is a collection of
-workarounds, not an upstream-quality fix. A full reboot regression was still
-open when this snapshot was written.
+Status: working on Kali NetHunter Pro, kernel `7.3-sdm845`, PulseAudio 17 and
+callaudiod 0.1.99. The incoming-call and speakerphone paths were verified again
+after a cold boot on 2026-12-18. This is a collection of workarounds, not an
+upstream-quality fix; other call paths and suspend/resume remain open.
 
-## What was observed on 2026-12-16
+## What was observed
+
+### 2026-12-16
 
 - A real cellular call was answered; callaudiod's active profile was
   `Voice Call (Earpiece, Mic)`, `q6voiced` opened the voice PCM and the tested
@@ -17,9 +19,30 @@ open when this snapshot was written.
 - 100% volume was distorted; 50% was used during the tests. The safe maximum
   was not measured.
 
-The final snapshot verified the incoming-call and speakerphone paths. The full
-call matrix (outgoing, VoLTE/CS, microphone, long calls, suspend/resume and
-reboot) was not re-run.
+### Post-reboot regression, 2026-12-18
+
+After a cold power cycle, an incoming cellular call was answered. The user
+confirmed voice in both directions on the earpiece, speakerphone audio, and that
+audio returned to the earpiece when speakerphone was switched off. The helper
+cycle was:
+
+```text
+17:03:45 A=1 S=1 applied+reopen
+17:03:54 pcm_reopen ...
+17:03:54 A=1 S=0 applied+reopen
+17:03:59 A=1 S=1 applied+reopen
+17:04:03 pcm_reopen ...
+17:04:03 A=1 S=0 applied+reopen
+```
+
+`q6voiced` and `speakerphone-q6voice` were active, and there was no crash during
+the test. `dmesg` reported `tfa_dev_start success`; one
+`wcd934x-codec ... underflow error on TX port 7` also appeared, but the user
+reported no audible problem.
+
+The 2026-12-16 snapshot verified the incoming-call and speakerphone paths. The
+full matrix (outgoing, VoLTE/CS, microphone quality, long calls and
+suspend/resume) was not re-run after the reboot.
 
 ## Why this needs several moving parts
 
@@ -72,16 +95,19 @@ logs to `/tmp/speakerphone-q6voice.log`.
 
 - User `kali`, UID 1000 (the helper hardcodes `/run/user/1000` and the same
   session bus path).
-- PulseAudio 17 was the sound server. PipeWire and WirePlumber were masked for
-  this setup; the helper is not a PipeWire solution.
-- callaudiod 0.1.99 exposing `org.mobian_project.CallAudio` with `AudioMode` and
-  `SpeakerState`.
+- PulseAudio 17.0+dfsg1-3 was the sound server. PipeWire and WirePlumber were
+  masked for this setup; the helper is not a PipeWire solution.
+- callaudiod 0.1.99-1+b1 exposing `org.mobian_project.CallAudio` with `AudioMode`
+  and `SpeakerState`. It ran as a session process, not a systemd unit;
+  `systemctl is-active callaudiod` reports inactive.
 - `q6voiced` as a system service, started directly from
   `/usr/libexec/q6voiced hw:0,6` (the drop-in is in
   [q6voiced/](q6voiced/)).
 - A custom `q6voice-dai` module built from 7.1 source for the 7.3 kernel.
 - Sleep disabled (`sleep-inactive-battery-type=nothing` and
   `sleep-inactive-ac-type=nothing`). This is a workaround, not a fix.
+- Exact package versions and tested file hashes:
+  [../TESTED-ENVIRONMENT.md](../TESTED-ENVIRONMENT.md).
 
 ## Installation
 
@@ -154,7 +180,9 @@ good backup.
 
 ## Limits and open work
 
-- **Reboot regression was not done.** Verify the full stack after a cold boot.
+- **A full call matrix was not run after reboot.** Incoming calls and speaker
+  on/off/on/off were verified after a cold boot on 2026-12-18; outgoing,
+  VoLTE/CS, microphone quality, long calls and suspend/resume remain untested.
 - **Sleep is disabled.** The phone does not suspend correctly with the modem, so
   battery drain is higher.
 - **The kernel module is a workaround.** It is built from different source and

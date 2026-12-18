@@ -6,10 +6,11 @@ Experimental notes for a OnePlus 6T (fajita) running Kali NetHunter Pro with the
 mainline-based `7.3-sdm845` kernel. This is not a complete image and not a
 supported product.
 
-> **Status: experimental, one phone, one kernel.** The call-audio stack worked in
-> the tested session. A full reboot/suspend regression, long-term reliability and
-> modem startup were still open when these notes were written. Read each folder's
-> README before copying files to a phone.
+> **Status: experimental, one phone, one kernel.** The call-audio stack worked,
+> and an incoming call plus speakerphone on/off/on/off were verified again after a
+> cold boot on 2026-12-18. Suspend/resume, other call paths, long-term reliability
+> and modem startup remain open. Read each folder's README before copying files
+> to a phone.
 
 **Made by a non-developer with AI assistance. No warranty.** See
 [NOTICE.md](NOTICE.md).
@@ -18,8 +19,8 @@ supported product.
 
 | Folder | Contents | Status |
 |---|---|---|
-| [call-audio/](call-audio/) | PulseAudio/callaudiod/q6voiced/q6voice fixes, speakerphone helper, UCM, kernel patch | Worked in one tested session; see limitations |
-| [wifi/](wifi/) | USB Wi-Fi adapter compatibility: 5 GHz monitor mode, injection | Measured; TP-Link 5 GHz monitor works, injection not verified |
+| [call-audio/](call-audio/) | PulseAudio/callaudiod/q6voiced/q6voice fixes, speakerphone helper, UCM, kernel patch | Worked before and after a cold boot; see limitations |
+| [wifi/](wifi/) | USB Wi-Fi adapter compatibility, 5 GHz monitor notes and internal WCN3990 notes | Measured; TP-Link 5 GHz monitor works, injection not verified |
 | [modem/](modem/) | ModemManager/qmi notes and an experimental autostart script | No reliable fix; script not enabled |
 
 ## Tested environment
@@ -29,16 +30,22 @@ supported product.
 - Kernel `7.3-sdm845`
 - PulseAudio 17, callaudiod 0.1.99, q6voiced (modified SIGUSR1 build)
 - q6voice-dai module built from 7.1 source with `qcom,cvd-v2.3` forced
+- Exact package versions and tested file hashes: [TESTED-ENVIRONMENT.md](TESTED-ENVIRONMENT.md)
 
-The audio results were captured on 2026-12-16; the Wi-Fi results on
-2026-12-16/17.
+The audio results were captured on 2026-12-16 and re-checked after a cold boot on
+2026-12-18; the Wi-Fi adapter results are from 2026-12-16/17 and the internal
+WLAN crash observation from 2026-12-18.
 
 ## Quick status
 
 - **Calls / earpiece:** a cellular call was answered and routed to the earpiece;
-  the speakerphone helper switched on/off/on. See [call-audio/](call-audio/).
-- **Speakerphone:** works in the tested session by routing QUAT/TFA independently
-  and reopening the voice PCMs.
+  the same was verified again after a cold boot on 2026-12-18. See
+  [call-audio/](call-audio/).
+- **Speakerphone:** works before and after a cold boot by routing QUAT/TFA
+  independently and reopening the voice PCMs.
+- **Internal WLAN in managed mode:** the WCN3990 firmware can crash with a
+  `wlan_vdev_down` assertion when an access point changes channel width; a power
+  cycle was needed in the observed case. See [wifi/](wifi/).
 - **Sleep:** disabled on purpose (`sleep-inactive-* = nothing`); the phone does
   not suspend correctly with the modem. Battery drain is higher.
 - **Modem after a soft reboot:** can end up disabled/`sim-missing`; manual
@@ -58,7 +65,8 @@ The audio results were captured on 2026-12-16; the Wi-Fi results on
 
 OnePlus 6T fajita, Kali NetHunter Pro, mainline sdm845, call audio, speakerphone,
 q6voice, q6voiced, callaudiod, PulseAudio 17, UCM VoiceCall, ath10k monitor crash,
-mt7921u 5 GHz monitor, rtl88x2bu 5 GHz monitor, ModemManager sim-missing.
+WCN3990 wlan_vdev_down bandwidth change, mt7921u 5 GHz monitor, rtl88x2bu 5 GHz
+monitor, ModemManager sim-missing.
 
 ## License
 
